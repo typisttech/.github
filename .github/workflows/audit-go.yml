@@ -3,12 +3,6 @@ name: Audit Go
 on:
   workflow_call:
     inputs:
-      # TODO: Remove on next major version.
-      go-version-file:
-        description: Depercated. Path to the go.mod or go.work file.
-        default: go.mod
-        type: string
-
       tags:
         description: 'Comma-separated list of build tags.'
         default: ''
