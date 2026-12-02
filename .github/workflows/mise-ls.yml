@@ -1,0 +1,80 @@
+name: mise ls
+
+on:
+  workflow_call:
+    inputs:
+      tool_minimum_release_age:
+        description: |
+          Skip versions published more recently than this duration or date.
+        default: '3d'
+        type: string
+
+      tool_minimum_release_age_excludes:
+        description: |
+          Tools and backends that the configured and 'tool_minimum_release_age' do not apply to.
+        default: 'bun,ruby'
+        type: string
+
+    outputs:
+      versions:
+        description: Resolved mise tool versions as JSON
+        value: ${{ jobs.mise-ls.outputs.versions }}
+
+permissions: {}
+
+jobs:
+  mise-ls:
+    permissions:
+      contents: read
+    runs-on: ubuntu-slim
+    env:
+      MISE_GITHUB_TOKEN: ${{ github.token }}
+      MISE_USE_VERSIONS_HOST_TRACK: 'false'
+      MISE_MINIMUM_RELEASE_AGE: ${{ inputs.tool_minimum_release_age }}
+      MISE_MINIMUM_RELEASE_AGE_EXCLUDES: ${{ inputs.tool_minimum_release_age_excludes }}
+    outputs:
+      versions: ${{ steps.mise-ls.outputs.versions }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            mise.toml
+            mise.lock
+            .tools-version
+            .bun-version
+            .ruby-version
+            Gemfile
+          sparse-checkout-cone-mode: false
+
+      - name: Install mise
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          install: false
+          env: false
+          export_path: true
+
+      - name: mise ls
+        id: mise-ls
+        run: |
+          versions="$(
+            mise ls --current --json | jq '
+              [
+                to_entries[]
+                | .key as $tool
+                | .value[]
+                | {key: $tool, value: .version}
+              ] | from_entries
+            '
+          )"
+
+          {
+            echo 'versions<<EOF'
+            echo "${versions}"
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Print output versions
+        run: echo "${VERSIONS}"
+        env:
+          VERSIONS: ${{ steps.mise-ls.outputs.versions }}

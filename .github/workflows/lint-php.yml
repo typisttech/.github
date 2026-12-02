@@ -28,10 +28,6 @@ on:
         description: Whether to run mago.
         default: false
         type: boolean
-      mago-version:
-        description: The mago version to use.
-        default: '1'
-        type: string
 
       # box
       box:
@@ -41,10 +37,6 @@ on:
       box-php-version:
         description: The PHP version for box to use.
         default: '8.6'
-        type: string
-      box-version:
-        description: The box version to use.
-        default: '4'
         type: string
 
 permissions: {}
@@ -88,6 +80,12 @@ jobs:
       - id: php-matrix
         uses: typisttech/php-matrix-action@73b41f402280305866c655b5a2485d5c9d7a36bc # v4.0.0
 
+  mise-ls:
+    if: ${{ inputs.box || inputs.mago }}
+    permissions:
+      contents: read
+    uses: $/.github/workflows/mise-ls.yml
+
   phpstan:
     if: ${{ inputs.phpstan }}
     needs:
@@ -120,6 +118,7 @@ jobs:
     if: ${{ inputs.mago }}
     needs:
       - php-matrix
+      - mise-ls
     permissions:
       contents: read
     runs-on: ubuntu-26.04
@@ -129,6 +128,12 @@ jobs:
           - highest
           - locked
     steps:
+      - name: Assert mago version is determined
+        if: ${{ fromJSON(needs.mise-ls.outputs.versions).mago == '' }}
+        run: |
+          echo "::error title=Unable to determine mago version::Must be listed via 'mise ls --current'"
+          exit 1
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -137,7 +142,7 @@ jobs:
         with:
           php-version: ${{ needs.php-matrix.outputs.highest }}
           coverage: none
-          tools: "mago:${{ inputs.mago-version }}"
+          tools: "mago:${{ fromJSON(needs.mise-ls.outputs.versions).mago }}"
 
       - uses: $/.github/actions/composer-install
         with:
@@ -150,10 +155,18 @@ jobs:
 
   box:
     if: ${{ inputs.box }}
+    needs:
+      - mise-ls
     permissions:
       contents: read
     runs-on: ubuntu-26.04
     steps:
+      - name: Assert Box version is determined
+        if: ${{ fromJSON(needs.mise-ls.outputs.versions)['github:box-project/box'] == '' }}
+        run: |
+          echo "::error title=Unable to determine box version::Must be listed via 'mise ls --current'"
+          exit 1
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -163,6 +176,6 @@ jobs:
         with:
           php-version: ${{ inputs.box-php-version }}
           coverage: none
-          tools: "box:${{ inputs.box-version }}"
+          tools: "box:${{ fromJSON(needs.mise-ls.outputs.versions)['github:box-project/box'] }}"
 
       - run: box validate

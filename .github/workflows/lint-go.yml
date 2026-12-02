@@ -23,17 +23,6 @@ on:
         default: false
         type: boolean
 
-      golangci-lint-version:
-        description: The golangci-lint version to use.
-        type: string
-
-      golangci-lint-version-file:
-        description: |
-          Gets the version of golangci-lint to use from a file.
-          The path must be relative to the root of the project, or the `working-directory` if defined.
-          This parameter supports `.golangci-lint-version`, and `.tool-versions` files.
-        type: string
-
 permissions: {}
 
 jobs:
@@ -70,14 +59,28 @@ jobs:
           TAGS: ${{ inputs.tags }}
           GOEXPERIMENT: ${{ inputs.go-experiment }}
 
+  mise-ls:
+    if: ${{ inputs.golangci-lint }}
+    permissions:
+      contents: read
+    uses: $/.github/workflows/mise-ls.yml
+
   golangci-lint:
     if: ${{ inputs.golangci-lint }}
+    needs:
+      - mise-ls
     permissions:
       security-events: write
       contents: read
       actions: read
     runs-on: ubuntu-26.04
     steps:
+      - name: Assert golangci-lint version is determined
+        if: ${{ fromJSON(needs.mise-ls.outputs.versions).golangci-lint == '' }}
+        run: |
+          echo "::error title=Unable to determine golangci-lint version::Must be listed via 'mise ls --current'"
+          exit 1
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -87,8 +90,7 @@ jobs:
 
       - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
         with:
-          version: ${{ inputs.golangci-lint-version }}
-          version-file: ${{ inputs.golangci-lint-version-file }}
+          version: "v${{ fromJSON(needs.mise-ls.outputs.versions).golangci-lint }}"
           install-mode: binary
           args: --output.sarif.path golangci-lint.sarif --uniq-by-line=false --issues-exit-code=0 --max-issues-per-linter=0 --max-same-issues=0
         env:
