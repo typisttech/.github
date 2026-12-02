@@ -1,0 +1,69 @@
+name: PHP Matrix
+
+on:
+  workflow_call:
+    inputs:
+      mode:
+        description: |
+          Version format.
+          Must be one of 'minor-only' (default), or 'full'.
+        default: 'minor-only'
+        type: string
+
+      source:
+        description: |
+          Source of releases information
+          Must be one of 'auto' (default), 'php.net' or 'offline'.
+        default: auto
+        type: string
+
+    outputs:
+      constraint:
+        description: The `require.php` constraint found in `composer.json`
+        value: ${{ jobs.php-matrix.outputs.constraint }}
+      highest:
+        description: Highest supported PHP versions
+        value: ${{ jobs.php-matrix.outputs.highest }}
+      lowest:
+        description: Lowest supported PHP versions
+        value: ${{ jobs.php-matrix.outputs.lowest }}
+      versions:
+        description: Array of all supported PHP versions
+        value: ${{ jobs.php-matrix.outputs.versions }}
+
+permissions: {}
+
+jobs:
+  php-matrix:
+    permissions:
+      contents: read
+    runs-on: ubuntu-slim
+    outputs:
+      constraint: ${{ steps.php-matrix.outputs.constraint }}
+      highest: ${{ steps.php-matrix.outputs.highest }}
+      lowest: ${{ steps.php-matrix.outputs.lowest }}
+      versions: ${{ steps.php-matrix.outputs.versions }}
+    steps:
+      - name: Assert mode input
+        if: ${{ !contains(fromJSON('["minor-only", "full"]'), inputs.mode) }}
+        run: |
+          echo "::error title=Invalid mode::Must be one of 'minor-only', or 'full'"
+          exit 1
+
+      - name: Assert source input
+        if: ${{ !contains(fromJSON('["auto", "php.net", "offline"]'), inputs.source) }}
+        run: |
+          echo "::error title=Invalid source::Must be one of 'auto', 'php.net' or 'offline'"
+          exit 1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: composer.json
+          sparse-checkout-cone-mode: false
+
+      - id: php-matrix
+        uses: typisttech/php-matrix-action@73b41f402280305866c655b5a2485d5c9d7a36bc # v4.0.0
+        with:
+          mode: ${{ inputs.mode }}
+          source: ${{ inputs.source }}
