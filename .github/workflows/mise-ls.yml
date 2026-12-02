@@ -4,15 +4,13 @@ on:
   workflow_call:
     inputs:
       tool_minimum_release_age:
-        description: |
-          Skip versions published more recently than this duration or date.
-        default: '3d'
+        description: Skip versions published more recently than this duration or date.
+        default: 3d
         type: string
 
       tool_minimum_release_age_excludes:
-        description: |
-          Tools and backends that the configured and 'tool_minimum_release_age' do not apply to.
-        default: 'bun,ruby'
+        description: Comma-separated list of tools and backends that 'tool_minimum_release_age' do not apply to.
+        default: bun,ruby
         type: string
 
     outputs:
@@ -72,7 +70,7 @@ jobs:
             echo 'versions<<EOF'
             echo "${versions}"
             echo EOF
-          } >> "$GITHUB_OUTPUT"
+          } >> "${GITHUB_OUTPUT}"
 
       - name: Print output versions
         run: echo "${VERSIONS}"

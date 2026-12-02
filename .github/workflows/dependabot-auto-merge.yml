@@ -9,16 +9,21 @@ on:
         description: Whether to merge major updates.
         default: false
         type: boolean
+
       minor:
         description: Whether to merge minor updates.
         default: false
         type: boolean
+
       patch:
         description: Whether to merge patch updates.
         default: false
         type: boolean
+
       strategy:
-        description: The strategy to use for updating the pull request. Must be one of 'merge', 'squash', or 'rebase'.
+        description: |
+          The strategy to use for updating the pull request.
+          Must be one of 'merge', 'squash' (default), or 'rebase'.
         default: squash
         type: string
 
@@ -26,6 +31,7 @@ on:
       client-id:
         description: GitHub App Client ID that will use to create, update and close the pull request.
         required: true
+
       private-key:
         description: GitHub App private key that will use to create, update and close the pull request.
         required: true
@@ -43,7 +49,8 @@ jobs:
     cache-mode: none
     runs-on: ubuntu-slim
     steps:
-      - if: ${{ !contains(fromJSON('["merge", "squash", "rebase"]'), inputs.strategy) }}
+      - name: Assert strategy input
+        if: ${{ !contains(fromJSON('["merge", "squash", "rebase"]'), inputs.strategy) }}
         run: |
           echo "::error title=Invalid strategy::Must be one of 'merge', 'squash', or 'rebase'"
           exit 1
