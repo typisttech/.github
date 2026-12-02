@@ -7,25 +7,25 @@ on:
         description: |
           Version format.
           Must be one of 'minor-only' (default), or 'full'.
-        default: 'minor-only'
+        default: minor-only
         type: string
 
       source:
         description: |
-          Source of releases information
+          Source of releases information.
           Must be one of 'auto' (default), 'php.net' or 'offline'.
         default: auto
         type: string
 
     outputs:
       constraint:
-        description: The `require.php` constraint found in `composer.json`
+        description: "'require.php' constraint found in 'composer.json'"
         value: ${{ jobs.php-matrix.outputs.constraint }}
       highest:
-        description: Highest supported PHP versions
+        description: Highest supported PHP version
         value: ${{ jobs.php-matrix.outputs.highest }}
       lowest:
-        description: Lowest supported PHP versions
+        description: Lowest supported PHP version
         value: ${{ jobs.php-matrix.outputs.lowest }}
       versions:
         description: Array of all supported PHP versions

@@ -8,20 +8,23 @@ description: Install Composer Dependencies
 
 inputs:
   prefer:
-    description: >
-      The preferred dependency versions. Must be one of 'locked' (default), 'lowest', or 'highest'.
+    description: |
+      The preferred dependency versions.
+      Must be one of 'locked' (default), 'lowest', or 'highest'.
     required: true
-    default: 'locked'
+    default: locked
+
   composer-options:
-    description: >
+    description: |
       Additional Composer arguments separated by whitespace.
       Arguments must not contain whitespace.
       Quotes and backslash escapes are not interpreted.
       Shell expansions and command substitutions are passed literally and are not evaluated.
       For example: '--no-scripts --optimize-autoloader'.
     required: false
+
   working-directory:
-    description: >
+    description: |
       The directory containing composer.json, relative to the workspace.
       Defaults to '.' (the workspace root).
     required: true
@@ -50,13 +53,13 @@ runs:
 
     - name: Determine Composer cache directory
       id: composer-cache
-      run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+      run: echo "dir=$(composer config cache-files-dir)" >> "${GITHUB_OUTPUT}"
       shell: bash
       working-directory: ${{ inputs.working-directory }}
 
     - name: Determine PHP version
       id: php-version
-      run: echo "version=$(php -r 'echo PHP_VERSION;')" >> "$GITHUB_OUTPUT"
+      run: echo "version=$(php -r 'echo PHP_VERSION;')" >> "${GITHUB_OUTPUT}"
       shell: bash
       working-directory: ${{ inputs.working-directory }}
 
@@ -99,11 +102,11 @@ runs:
             ;;
         esac
 
-        options=()
+        opts=()
         if [[ -n "${OPTIONS:-}" ]]; then
-          read -r -a options <<< "$OPTIONS"
+          read -r -a opts <<< "${OPTIONS}"
         fi
-        args+=("${options[@]}")
+        args+=("${opts[@]}")
 
         args+=(--no-interaction --no-progress --ansi)
 

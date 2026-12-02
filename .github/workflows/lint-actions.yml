@@ -8,7 +8,7 @@ on:
         description: &zizmor-persona-description |
           The auditing persona to use.
 
-          This can be 'regular', 'pedantic' (default), or 'auditor'.
+          Must be one of 'regular', 'pedantic' (default), or 'auditor'.
         default: &zizmor-persona-default pedantic
         type: string
 

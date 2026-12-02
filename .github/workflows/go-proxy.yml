@@ -21,7 +21,13 @@ jobs:
           cache: false
 
       - parallel:
-        - run: go list -m -u -json -x "github.com/$GITHUB_REPOSITORY@$GITHUB_REF_NAME"
+        - run: go list -m -u -json -x "github.com/${REPO}@${REF}"
+          env:
+            REPO: ${{ github.repository }}
+            REF: ${{ github.ref_name }}
           continue-on-error: true
-        - run: go list -m -u -json -x "github.com/$GITHUB_REPOSITORY@$GITHUB_SHA"
+        - run: go list -m -u -json -x "github.com/${REPO}@${SHA}"
+          env:
+            REPO: ${{ github.repository }}
+            SHA: ${{ github.sha }}
           continue-on-error: true

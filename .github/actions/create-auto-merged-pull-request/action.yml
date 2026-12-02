@@ -8,21 +8,29 @@ description: Create Auto-merged Pull Request
 
 inputs:
   add-paths:
-    description: >
+    description: |
       A comma or newline-separated list of file paths to commit.
       Paths should follow git's pathspec syntax.
       Defaults to adding all new and modified files.
+    required: false
+
   branch:
     description: The pull request branch name.
+    required: false
+
   title:
     description: The title of the pull request.
+    required: false
+
   labels:
     description: A comma or newline separated list of labels.
+    required: false
 
   # secrets
   client-id:
     description: GitHub App Client ID that will use to create, update and close the pull request.
     required: true
+
   private-key:
     description: GitHub App private key that will use to create, update and close the pull request.
     required: true

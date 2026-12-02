@@ -9,12 +9,12 @@ on:
         type: string
 
       tags:
-        description: 'Comma-separated list of build tags.'
+        description: Comma-separated list of build tags.
         default: ''
         type: string
 
       go-experiment:
-        default: ""
+        default: ''
         type: string
 
       # golangci-lint
@@ -92,7 +92,12 @@ jobs:
         with:
           version: "v${{ fromJSON(needs.mise-ls.outputs.versions).golangci-lint }}"
           install-mode: binary
-          args: --output.sarif.path golangci-lint.sarif --uniq-by-line=false --issues-exit-code=0 --max-issues-per-linter=0 --max-same-issues=0
+          args: >-
+            --output.sarif.path golangci-lint.sarif
+            --uniq-by-line=false
+            --issues-exit-code=0
+            --max-issues-per-linter=0
+            --max-same-issues=0
         env:
           GOEXPERIMENT: ${{ inputs.go-experiment }}
 

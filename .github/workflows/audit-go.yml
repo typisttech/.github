@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       tags:
-        description: 'Comma-separated list of build tags.'
+        description: Comma-separated list of build tags.
         default: ''
         type: string
 
@@ -25,7 +25,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-        background: true
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
@@ -37,8 +36,6 @@ jobs:
           GOOS: ''
           GOARCH: ''
         shell: bash
-
-      - wait-all:
 
       - name: Run govulncheck and save to file
         run: govulncheck -format=sarif -test -tags="${TAGS}" ./... > "${OUTPUT_FILE}"
