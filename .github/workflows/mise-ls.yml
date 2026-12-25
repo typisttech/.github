@@ -39,7 +39,7 @@ jobs:
           sparse-checkout: |
             mise.toml
             mise.lock
-            .tools-version
+            .tool-versions
             .bun-version
             .ruby-version
             Gemfile
