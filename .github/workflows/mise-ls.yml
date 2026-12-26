@@ -54,6 +54,7 @@ jobs:
 
       - name: mise ls
         id: mise-ls
+        shell: bash
         run: |
           versions="$(
             mise ls --current --json | jq '
