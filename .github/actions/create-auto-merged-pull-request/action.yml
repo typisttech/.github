@@ -16,7 +16,7 @@ inputs:
 
   branch:
     description: The pull request branch name.
-    required: false
+    required: true
 
   title:
     description: The title of the pull request.
@@ -38,6 +38,16 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Assert branch input
+      shell: bash
+      env:
+        BRANCH: ${{ inputs.branch }}
+      run: |
+        if [[ ! "$BRANCH" =~ [^[:space:]] ]]; then
+          echo "::error title=Invalid branch::Must not be blank"
+          exit 1
+        fi
+
     - name: Create GitHub App Token
       id: app-token
       uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
