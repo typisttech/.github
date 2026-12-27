@@ -38,6 +38,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             mise.toml
+            .mise.toml
             mise.lock
             .tool-versions
             .bun-version
