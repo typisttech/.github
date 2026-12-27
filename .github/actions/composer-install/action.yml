@@ -16,7 +16,7 @@ inputs:
 
   composer-options:
     description: |
-      Additional Composer arguments separated by whitespace.
+      Additional Composer arguments separated by spaces, tabs, or line breaks.
       Arguments must not contain whitespace.
       Quotes and backslash escapes are not interpreted.
       Shell expansions and command substitutions are passed literally and are not evaluated.
@@ -103,9 +103,10 @@ runs:
         esac
 
         opts=()
-        if [[ -n "${OPTIONS:-}" ]]; then
-          read -r -a opts <<< "${OPTIONS}"
-        fi
+        options="${OPTIONS:-}"
+        options="${options//$'\r'/ }"
+        options="${options//$'\n'/ }"
+        IFS=$' \t' read -r -a opts <<< "${options}"
         args+=("${opts[@]}")
 
         args+=(--no-interaction --no-progress --ansi)
