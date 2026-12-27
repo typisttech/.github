@@ -17,6 +17,7 @@ inputs:
   branch:
     description: The pull request branch name.
     required: false
+    default: create-pull-request/patch
 
   title:
     description: The title of the pull request.
