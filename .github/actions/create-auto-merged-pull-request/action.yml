@@ -38,13 +38,13 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Validate pull request branch
+    - name: Assert branch input
       shell: bash
       env:
         BRANCH: ${{ inputs.branch }}
       run: |
         if [[ ! "$BRANCH" =~ [^[:space:]] ]]; then
-          echo "::error::The branch input is required and must contain a non-whitespace character."
+          echo "::error title=Invalid branch::Must not be blank"
           exit 1
         fi
 
