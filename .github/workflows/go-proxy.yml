@@ -2,6 +2,10 @@ name: Go Proxy
 
 on:
   workflow_call:
+    inputs:
+      module-path:
+        description: Go module path from go.mod, including any major-version suffix (such as /v2). Defaults to github.com/<owner>/<repo>.
+        type: string
 
 permissions: {}
 
@@ -12,6 +16,7 @@ jobs:
     cache-mode: none
     runs-on: ubuntu-slim
     env:
+      MODULE_PATH: ${{ inputs.module-path || format('github.com/{0}', github.repository) }}
       GOPROXY: https://proxy.golang.org
       GOSUMDB: sum.golang.org
     steps:
@@ -21,13 +26,11 @@ jobs:
           cache: false
 
       - parallel:
-        - run: go list -m -u -json -x "github.com/${REPO}@${REF}"
+        - run: go list -m -u -json -x -- "${MODULE_PATH}@${REF}"
           env:
-            REPO: ${{ github.repository }}
             REF: ${{ github.ref_name }}
           continue-on-error: true
-        - run: go list -m -u -json -x "github.com/${REPO}@${SHA}"
+        - run: go list -m -u -json -x -- "${MODULE_PATH}@${SHA}"
           env:
-            REPO: ${{ github.repository }}
             SHA: ${{ github.sha }}
           continue-on-error: true
