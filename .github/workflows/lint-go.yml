@@ -74,9 +74,11 @@ jobs:
       contents: read
       actions: read
     runs-on: ubuntu-26.04
+    env:
+      GOLANGCI_LINT_VERSION: ${{ fromJSON(needs.mise-ls.outputs.versions).golangci-lint }}
     steps:
       - name: Assert golangci-lint version is determined
-        if: ${{ fromJSON(needs.mise-ls.outputs.versions).golangci-lint == '' }}
+        if: ${{ env.GOLANGCI_LINT_VERSION == '' }}
         run: |
           echo "::error title=Unable to determine golangci-lint version::Must be listed via 'mise ls --current'"
           exit 1
@@ -90,7 +92,7 @@ jobs:
 
       - uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
         with:
-          version: "v${{ fromJSON(needs.mise-ls.outputs.versions).golangci-lint }}"
+          version: ${{ startsWith(env.GOLANGCI_LINT_VERSION, 'v') && env.GOLANGCI_LINT_VERSION || format('v{0}', env.GOLANGCI_LINT_VERSION) }}
           install-mode: binary
           args: >-
             --output.sarif.path golangci-lint.sarif
