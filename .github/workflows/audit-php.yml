@@ -30,6 +30,13 @@ jobs:
       - run: composer audit --locked --format json > audit.json
         continue-on-error: true
 
+      - name: Assert Composer audit report
+        run: |
+          if [[ ! -s audit.json ]]; then
+            echo "::error title=Missing or empty Composer audit report::audit.json must exist and be non-empty"
+            exit 1
+          fi
+
       - id: comsarif
         uses: typisttech/composer-audit-to-sarif-action@57266035103970da62fcfccbe20afcced851d30d # v0.2.0
         with:
