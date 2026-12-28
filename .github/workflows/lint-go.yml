@@ -4,7 +4,11 @@ on:
   workflow_call:
     inputs:
       go-version-file:
-        description: Path to the go.mod or go.work file.
+        description: >-
+          Path to the file actions/setup-go reads to select the Go version.
+          The go fix -diff check requires Go 1.26 or later.
+          The workflow checks the module at the repository root and does
+          not support go.work workspaces.
         default: go.mod
         type: string
 
