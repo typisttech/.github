@@ -20,7 +20,7 @@ inputs:
 
   title:
     description: The title of the pull request.
-    required: false
+    required: true
 
   labels:
     description: A comma or newline separated list of labels.
@@ -45,6 +45,16 @@ runs:
       run: |
         if [[ ! "$BRANCH" =~ [^[:space:]] ]]; then
           echo "::error title=Invalid branch::Must not be blank"
+          exit 1
+        fi
+
+    - name: Assert title input
+      shell: bash
+      env:
+        TITLE: ${{ inputs.title }}
+      run: |
+        if [[ ! "$TITLE" =~ [^[:space:]] ]]; then
+          echo "::error title=Invalid title::Must not be blank"
           exit 1
         fi
 
