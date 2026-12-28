@@ -86,8 +86,12 @@ runs:
         labels: ${{ inputs.labels }}
 
     - name: Enable auto-merge for the PR
-      if: steps.create-pull-request.outputs.pull-request-operation == 'created' || steps.create-pull-request.outputs.pull-request-operation == 'updated'
-      run: gh pr merge --auto --squash "$PR_URL"
+      if: steps.create-pull-request.outputs.pull-request-url != ''
+      run: |
+        auto_merge_enabled=$(gh pr view "$PR_URL" --json autoMergeRequest --jq '.autoMergeRequest != null')
+        if [[ "$auto_merge_enabled" == 'false' ]]; then
+          gh pr merge --auto --squash "$PR_URL"
+        fi
       shell: bash
       env:
         GH_TOKEN: ${{ steps.app-token.outputs.token }}
