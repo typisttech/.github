@@ -52,6 +52,7 @@ jobs:
         with:
           working-directory: fixture
           prefer: highest
+          # Keep --no-scripts on the second line to catch parsers that read only the first line.
           composer-options: |
             --no-plugins
             --no-scripts
