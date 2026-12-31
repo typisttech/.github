@@ -3,6 +3,15 @@ name: Lint GitHub Actions
 on:
   workflow_call:
     inputs:
+      # arbitre
+      arbitre-profile:
+        description: &arbitre-profile-description |
+          The Arbitre profile to use.
+
+          Must be one of 'correctness', 'default', or 'pedantic' (default).
+        default: &arbitre-profile-default pedantic
+        type: string
+
       # zizmor
       zizmor-persona:
         description: &zizmor-persona-description |
@@ -14,6 +23,16 @@ on:
 
   workflow_dispatch:
     inputs:
+      arbitre-profile:
+        description: *arbitre-profile-description
+        required: true
+        default: *arbitre-profile-default
+        type: choice
+        options:
+          - correctness
+          - default
+          - pedantic
+
       zizmor-persona:
         description: *zizmor-persona-description
         required: true
@@ -68,6 +87,31 @@ jobs:
         uses: docker://rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
         with:
           args: -color -config-file /github/runner_temp/actionlint.yml
+
+  arbitre:
+    name: Arbitre
+    permissions:
+      security-events: write # Upload SARIF to code scanning.
+      contents: read
+      actions: read # Read workflow run metadata for private repositories.
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    steps:
+      - name: Assert arbitre-profile input
+        if: ${{ !contains(fromJSON('["correctness", "default", "pedantic", ""]'), inputs.arbitre-profile) }}
+        shell: bash
+        run: |
+          echo "::error title=Invalid arbitre-profile::Must be one of 'correctness', 'default', or 'pedantic'"
+          exit 1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: jdx/arbitre@7a7f6425ae6be844ae1f26b08d837b41a190ba15 # v3.3.0
+        with:
+          profile: ${{ inputs.arbitre-profile || 'pedantic' }}
+          advanced-security: true
 
   zizmor:
     permissions:
