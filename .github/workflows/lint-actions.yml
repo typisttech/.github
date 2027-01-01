@@ -89,11 +89,10 @@ jobs:
           args: -color -config-file /github/runner_temp/actionlint.yml
 
   arbitre:
-    name: Arbitre
     permissions:
-      security-events: write # Upload SARIF to code scanning.
+      security-events: write
       contents: read
-      actions: read # Read workflow run metadata for private repositories.
+      actions: read
     runs-on: ubuntu-slim
     timeout-minutes: 10
     steps:
