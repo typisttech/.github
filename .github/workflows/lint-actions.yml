@@ -110,6 +110,7 @@ jobs:
       - uses: jdx/arbitre@7a7f6425ae6be844ae1f26b08d837b41a190ba15 # v3.3.0
         with:
           profile: ${{ inputs.arbitre-profile || 'pedantic' }}
+          online: strict
           advanced-security: true
 
   zizmor:
