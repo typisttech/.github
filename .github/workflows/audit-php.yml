@@ -38,7 +38,7 @@ jobs:
           fi
 
       - id: comsarif
-        uses: typisttech/composer-audit-to-sarif-action@57266035103970da62fcfccbe20afcced851d30d # v0.2.0
+        uses: typisttech/composer-audit-to-sarif-action@0f7dd5d59021fb1b83d530c5e3f6705d88c75adb # v0.2.1
         with:
           audit: audit.json
 
