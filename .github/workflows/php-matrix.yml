@@ -63,7 +63,7 @@ jobs:
           sparse-checkout-cone-mode: false
 
       - id: php-matrix
-        uses: typisttech/php-matrix-action@d9fbe1bf658b76aa399a00aa5e8b6cacc2fb303c # v4.1.0
+        uses: typisttech/php-matrix-action@447c443c09df7574884cd3e199fb74d99199ceab # v4.1.1
         with:
           mode: ${{ inputs.mode }}
           source: ${{ inputs.source }}
