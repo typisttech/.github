@@ -26,14 +26,16 @@ inputs:
     description: A comma or newline separated list of labels.
     required: false
 
-  # secrets
   client-id:
-    description: GitHub App Client ID that will use to create, update and close the pull request.
+    description: GitHub App client ID.
     required: true
 
   private-key:
-    description: GitHub App private key that will use to create, update and close the pull request.
-    required: true
+    description: |
+      GitHub App private key. Omit to use GitHub Actions OIDC.
+      OIDC requires id-token: write on the calling job and a matching
+      trust policy on a private app owned by the repository's organization.
+    required: false
 
 runs:
   using: composite
